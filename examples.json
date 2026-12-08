@@ -1,0 +1,14 @@
+{
+  "supported": {
+    "reference": "Customers can pause a meal-box subscription for up to 4 weeks. Pausing does not change the price of the next box.",
+    "answer": "Customers can pause a meal-box subscription for up to 4 weeks. Pausing doesn’t change the price of the next box."
+  },
+  "unsupported": {
+    "reference": "Equipment rentals must be returned by 5 pm. Late returns incur a $12 fee per day.",
+    "answer": "Equipment rentals must be returned by 7 pm. Late returns incur a $5 fee per day."
+  },
+  "mixed": {
+    "reference": "Members may book a study room up to 7 days in advance. Bookings require a library card.",
+    "answer": "Members may book a study room up to 7 days in advance. Bookings require a library card. Each booking includes free printing."
+  }
+}
