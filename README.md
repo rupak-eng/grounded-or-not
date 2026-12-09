@@ -20,8 +20,19 @@ Sentence and list boundaries mark claim units. The checker skips sentences endin
 
 Complete-statement matching keeps word order, amounts, and conditions attached to the statement they qualify. For example, “Guests get a refund” receives `unsupported` when the policy grants refunds only if the train is canceled.
 
+## A mixed answer in one sentence
+
+Given the policy “Bookings require a library card.”, the answer “Bookings require a library card, and each booking includes free printing.” produces two verdicts.
+
+| Claim | Verdict | Policy evidence |
+| --- | --- | --- |
+| Bookings require a library card | supported | Bookings require a library card. |
+| each booking includes free printing. | unsupported | — |
+
+The checker first tries the complete sentence. If that fails, it tries a semicolon or a comma followed by “and” or “but”. It splits only when each part has at least three words and a complete policy statement matches at least one part. Common scope words such as “if” and “unless” keep the sentence together. This limited rule catches an invented add-on while leaving many ambiguous sentences for review.
+
 ## Limitations and next step
 
-The sentence splitter can misread abbreviations and keeps compound sentences together. Paraphrases such as “fees are waived” and “there is no fee” need human review. The checker can also miss scope set in a different sentence or heading. For example, a policy headed “Wholesale only” might contain a sentence that appears verbatim in a retail answer.
+The sentence splitter can misread abbreviations. It can also miss qualifications expressed in unusual wording. Paraphrases such as “fees are waived” and “there is no fee” need human review. The checker can also miss scope set in a different sentence or heading. For example, a policy headed “Wholesale only” might contain a sentence that appears verbatim in a retail answer.
 
 With more time, I'd compare claims with whole policy paragraphs using a local entailment model and measure whether it improves paraphrase recall while preserving amounts, negation, and eligibility conditions.

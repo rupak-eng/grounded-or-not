@@ -51,6 +51,23 @@ def normalized(statement: str) -> str:
     return re.sub(r"[.!]$", "", statement)
 
 
+CLAUSE_BREAK = re.compile(r";\s+|,\s+(?:and|but)\s+", re.IGNORECASE)
+SCOPE_MARKER = re.compile(
+    r"\b(if|unless|when|except|provided|subject to|only|either|whether)\b", re.IGNORECASE
+)
+
+
+def answer_claims(sentence: str, evidence: dict[str, str]) -> list[str]:
+    """Split a compound answer only when a complete policy statement anchors the split."""
+    if normalized(sentence) in evidence or SCOPE_MARKER.search(sentence):
+        return [sentence]
+    parts = CLAUSE_BREAK.split(sentence)
+    if len(parts) > 1 and all(len(part.split()) >= 3 for part in parts):
+        if any(normalized(part) in evidence for part in parts):
+            return parts
+    return [sentence]
+
+
 def check(reference: str, answer: str) -> list[Result]:
     """Return one verdict per answer statement, with the first matching evidence."""
     evidence_by_statement: dict[str, str] = {}
@@ -58,7 +75,9 @@ def check(reference: str, answer: str) -> list[Result]:
         evidence_by_statement.setdefault(normalized(statement), statement)
 
     results = []
-    for claim in statements(answer):
+    claims = (claim for sentence in statements(answer)
+             for claim in answer_claims(sentence, evidence_by_statement))
+    for claim in claims:
         evidence = evidence_by_statement.get(normalized(claim))
         verdict = "supported" if evidence is not None else "unsupported"
         results.append(Result(claim, verdict, evidence))

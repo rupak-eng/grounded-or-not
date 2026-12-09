@@ -30,6 +30,17 @@ class GroundedTests(unittest.TestCase):
                     else:
                         self.assertIsNone(result.evidence)
 
+    def test_mixed_claims_preserve_qualifications(self):
+        policy = "Bookings require a library card."
+        mixed = "Bookings require a library card, and each booking includes free printing."
+        self.assertEqual(check(policy, mixed), [
+            Result("Bookings require a library card", "supported", policy),
+            Result("each booking includes free printing.", "unsupported", None),
+        ])
+        conditional = "If you book online, fees are waived, and bookings require a library card."
+        self.assertEqual(check(policy, conditional), [Result(conditional, "unsupported", None)])
+        self.assertEqual(check(mixed, mixed), [Result(mixed, "supported", mixed)])
+
     def test_cli_checks_amount_negation_and_conditions(self):
         reference = (
             "- The service fee\n  is $2.50.\n"
